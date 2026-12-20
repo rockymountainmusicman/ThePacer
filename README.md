@@ -22,6 +22,12 @@ the table turning and its beam. 19 presets.
 
 Mono or stereo in, stereo out. No latency. Plugin code `TPcr`.
 
+## Presets
+The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
+a name and stores all the current settings in `Documents / uFx Presets / ThePacer` (a small `.ufxpreset` file, safe to copy to another
+computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
+the ThePacer built into The Workshop.
+
 ## Build
 
 ```
