@@ -47,3 +47,17 @@ Opto asymmetry: 39 ms up against 461 ms down. Trigger counter: stays after 1 hit
 smooth and in range. Mix 0 is bit-exact dry. Random settings on every machine and every input mode stay finite and bounded.
 
 Independent design. The machine names describe eras and techniques. No other maker's product names or branding are used.
+
+## Installing (Windows, Mac and Linux)
+
+Every push builds all three on GitHub. Open the run under **Actions** and download from its artifacts:
+
+- **ThePacer-Windows** (from *Build*): run `ThePacer-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\uFx Audio`, the app to
+  `C:\Program Files\uFx Audio`, with a Desktop shortcut if you want one.
+  A copy from before the uFx Audio folder is removed. The bare VST3 is in the download too.
+- **ThePacer-Mac** (from *Build Mac*): open `ThePacer-Mac.pkg`, for Intel and Apple Silicon, macOS 11 or later. It installs the VST3, the Audio
+  Unit (Logic, GarageBand), and the app in *Applications / uFx Audio* with a Desktop shortcut if you want one. It is not signed with an Apple developer account, so the first time macOS
+  blocks it: open *System Settings > Privacy & Security* and click *Open Anyway*.
+- **ThePacer-Linux** (from *Build*): unpack `ThePacer-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/uFx Audio`, the app to
+  the applications menu, with a Desktop shortcut if you want one.
+  `./install.sh --uninstall` removes it. Built on Ubuntu 24.04 (needs glibc 2.39 or later).
