@@ -1,7 +1,7 @@
 # ThePacer
 
 Dedicated to every machine that ever made sound dance across a room. Seven panning machines, each modelled on *how* a
-piece of history moved sound, not just a pan pot with a different LFO. VST3 and standalone (JUCE 8.0.4), by uFx.
+piece of history moved sound, not just a pan pot with a different LFO. VST3 and standalone (JUCE 8.0.12), by uFx.
 
 | Machine | After | What it does |
 |---|---|---|
