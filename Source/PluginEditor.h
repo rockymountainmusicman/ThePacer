@@ -45,11 +45,11 @@ private:
 
     ThePacerProcessor& processor;
     juce::Component content;
-    static constexpr int baseW = 1000, baseH = 600;
+    static constexpr int baseW = 1060, baseH = 600;
 
     PacerStage stage;
     std::array<juce::TextButton, pacer::kNumMachines> machineButtons;
-    Knob speed, depth, color, character, symmetry, offset, dance, threshold, counter, mix, output;
+    Knob speed, depth, color, character, symmetry, offset, dance, threshold, counter, wheel, mix, output;
     juce::ToggleButton sync { "SYNC" }, retrigger { "RETRIGGER" }, reverse { "REVERSE" }, clamp { "CLAMP" }, bypass { "BYPASS" };
     juce::ComboBox divisionBox, shapeBox, lawBox, inputBox;
     std::unique_ptr<ufx::PresetBar> presets;   // factory presets + your own (Save / Delete)

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ThePacer VERSION 0.1.0 LANGUAGES C CXX)
+project(ThePacer VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -46,7 +46,8 @@ target_sources(ThePacer PRIVATE
     Source/PluginEditor.h
     Source/UserPresets.h
     Source/Look.h
-    Source/dsp/PacerDsp.h)
+    Source/dsp/PacerDsp.h
+    Source/dsp/WheelMotion.h)
 
 target_compile_definitions(ThePacer PUBLIC
     JUCE_WEB_BROWSER=0

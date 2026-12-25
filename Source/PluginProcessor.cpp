@@ -54,6 +54,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout ThePacerProcessor::createLay
     l.add (std::make_unique<APF> (juce::ParameterID { "output", 1 }, "Output", juce::NormalisableRange<float> (-12.f, 12.f, 0.1f), 0.f,
         juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return juce::String (v, 1) + " dB"; })));
     l.add (std::make_unique<APB> (juce::ParameterID { "bypass", 1 }, "Bypass", false));
+    // last, so the parameters before it keep their order for host automation
+    l.add (std::make_unique<APF> (juce::ParameterID { "wheel", 1 }, "Hidden Wheel", juce::NormalisableRange<float> (0.f, 50.f, 1.f), 0.f,
+        juce::AudioParameterFloatAttributes()
+            .withStringFromValueFunction ([] (float v, int) { return v < 0.5f ? juce::String ("Off") : juce::String (juce::roundToInt (v)) + " %"; })
+            .withValueFromStringFunction ([] (const juce::String& t) { return t.getFloatValue(); })));
     return l;
 }
 
@@ -101,6 +106,7 @@ pacer::Settings ThePacerProcessor::readSettings() const
 void ThePacerProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     pacerDsp.prepare (sampleRate);
+    wheel.prepare (sampleRate);
     pacerDsp.setSettings (readSettings());
     dryL.assign ((size_t) juce::jmax (64, samplesPerBlock), 0.0f);
     dryR.assign (dryL.size(), 0.0f);
@@ -115,7 +121,10 @@ void ThePacerProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     if (buffer.getNumChannels() < 2 || n == 0) return;
     if (getTotalNumInputChannels() == 1) buffer.copyFrom (1, 0, buffer, 0, 0, n);
 
-    pacerDsp.setSettings (readSettings());
+    auto settings = readSettings();
+    const float wheelAmount = raw (apvts, "wheel") * 0.01f * juce::jmin (1.0f, (float) settings.mix * 2.0f);   // nothing left at Mix 0
+    settings.speedHz *= wheel.drift (wheelAmount);                                                             // exactly 1 when it is off
+    pacerDsp.setSettings (settings);
     if (auto* ph = getPlayHead())
         if (auto pos = ph->getPosition())
             pacerDsp.setTempo (pos->getBpm().orFallback (120.0), pos->getPpqPosition().orFallback (0.0), pos->getIsPlaying());
@@ -128,7 +137,11 @@ void ThePacerProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 
     bypassSm.setTargetValue (raw (apvts, "bypass") > 0.5f ? 1.0f : 0.0f);
     const bool bypassed = ! bypassSm.isSmoothing() && bypassSm.getTargetValue() > 0.5f;
-    if (! bypassed) pacerDsp.process (L, R, n);
+    if (! bypassed)
+    {
+        pacerDsp.process (L, R, n);
+        wheel.process (L, R, n, wheelAmount, 2.5f);
+    }
     float pk = level.load();
     for (int i = 0; i < n; ++i)
     {
@@ -165,6 +178,7 @@ namespace
             { "Four Hits Then Glide",       { { "machine", 6 }, { "counter", 4 }, { "character", 30 }, { "threshold", -24 }, { "symmetry", -40 } } },
             { "Played Panner",              { { "machine", 6 }, { "clamp", 0 }, { "speed", 0.6f }, { "color", 80 }, { "character", 20 } } },
             { "Dance Floor",                { { "machine", 5 }, { "speed", 0.5f }, { "dance", 100 }, { "retrigger", 1 }, { "threshold", -20 }, { "shape", 1 } } },
+            { "Pan on the Wheel",           { { "machine", 5 }, { "speed", 0.35f }, { "depth", 70 }, { "color", 40 }, { "wheel", 20 } } },
         };
         return t;
     }
@@ -193,7 +207,13 @@ void ThePacerProcessor::getStateInformation (juce::MemoryBlock& dest)
 void ThePacerProcessor::setStateInformation (const void* data, int size)
 {
     if (auto xml = getXmlFromBinary (data, size))
-        if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml));
+        if (xml->hasTagName (apvts.state.getType()))
+        {
+            const bool hasWheel = xml->getChildByAttribute ("id", "wheel") != nullptr;
+            apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            if (! hasWheel)      // settings saved before Hidden Wheel existed keep the sound they were made with
+                if (auto* p = apvts.getParameter ("wheel")) p->setValueNotifyingHost (0.0f);
+        }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ThePacerProcessor(); }

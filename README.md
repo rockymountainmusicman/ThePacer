@@ -18,7 +18,11 @@ Shared controls: **SPEED** (0.02–20 Hz) or **SYNC** to host tempo and bar posi
 up to 4× faster), **RETRIGGER** (each hit restarts the cycle), **REVERSE**, **PAN LAW** (−3 / −4.5 / −6 dB),
 **INPUT** (mono sum, stereo balance, stereo rotate), **MIX**, **OUTPUT**, **BYPASS** (click-free). The display shows the room
 from above, with the listener in the middle and the sound and its trail moving around them. In the rotation table you see
-the table turning and its beam. 19 presets.
+the table turning and its beam. 20 presets.
+
+**Hidden Wheel** (Off to 50 %) moves the finished sound by amounts too small to notice as an effect: its distance, treble, level and a
+trace of room wander slowly and never repeat, as in SpaceWheel. Most of it is the same in both ears, so it survives in mono.
+SPEED drifts a little too when it is not synced. It is off unless you turn it up, and settings saved before it existed open with it off.
 
 Mono or stereo in, stereo out. No latency. Plugin code `TPcr`.
 

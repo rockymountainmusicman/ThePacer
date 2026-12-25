@@ -160,6 +160,7 @@ ThePacerEditor::ThePacerEditor (ThePacerProcessor& p)
     setupKnob (symmetry, "symmetry", "SYMMETRY");
     setupKnob (offset, "offset", "OFFSET");
     setupKnob (dance, "dance", "DANCE");
+    setupKnob (wheel, "wheel", "HIDDEN WHEEL");
     setupKnob (threshold, "threshold", "THRESHOLD");
     setupKnob (counter, "counter", "COUNTER");
     setupKnob (mix, "mix", "MIX");
@@ -379,13 +380,13 @@ void ThePacerEditor::resized()
     }
 
     auto bottom = juce::Rectangle<int> (24, 380, baseW - 48, baseH - 404);
-    motionArea = bottom.removeFromLeft (560); bottom.removeFromLeft (12);
+    motionArea = bottom.removeFromLeft (620); bottom.removeFromLeft (12);
     triggerArea = bottom.removeFromLeft (190); bottom.removeFromLeft (12);
     outArea = bottom;
     {
         auto r = motionArea.reduced (8).withTrimmedTop (20);
-        const int w = r.getWidth() / 7;
-        for (auto* k : { &speed, &depth, &color, &character, &symmetry, &offset, &dance })
+        const int w = r.getWidth() / 8;
+        for (auto* k : { &speed, &depth, &color, &character, &symmetry, &offset, &dance, &wheel })
             place (*k, r.removeFromLeft (w).withTrimmedBottom (40));
     }
     {

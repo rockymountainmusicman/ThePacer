@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/PacerDsp.h"
+#include "dsp/WheelMotion.h"
 
 // ThePacer: seven panning machines, from the first moving-sound experiments to the triggered rack panners.
 class ThePacerProcessor : public juce::AudioProcessor
@@ -49,6 +50,7 @@ private:
     pacer::Settings readSettings() const;
 
     pacer::Pacer pacerDsp;
+    WheelMotion wheel;                          // Hidden Wheel: moves the finished sound very slightly, off by default
     std::vector<float> dryL, dryR;
     juce::SmoothedValue<float> bypassSm;
 
