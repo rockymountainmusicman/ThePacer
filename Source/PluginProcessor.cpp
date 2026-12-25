@@ -18,10 +18,19 @@ const juce::StringArray& ThePacerProcessor::machineNames()
     return n;
 }
 
+// A switch that always reports fully on or fully off, so a host that sets it
+// to an in-between value reads back the same thing a restored session gives.
+struct SwitchParam : public juce::AudioParameterBool
+{
+    using juce::AudioParameterBool::AudioParameterBool;
+private:
+    float getValue() const override { return get() ? 1.0f : 0.0f; }
+};
+
 juce::AudioProcessorValueTreeState::ParameterLayout ThePacerProcessor::createLayout()
 {
     using APC = juce::AudioParameterChoice;
-    using APB = juce::AudioParameterBool;
+    using APB = SwitchParam;
     using APF = juce::AudioParameterFloat;
     juce::AudioProcessorValueTreeState::ParameterLayout l;
     l.add (std::make_unique<APC> (juce::ParameterID { "machine", 1 }, "Machine", machineNames(), (int) pacer::vca));
