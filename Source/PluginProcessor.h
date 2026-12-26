@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/PacerDsp.h"
+#include "bookends/Bookends.h"
 
 // ThePacer: seven panning machines, from the first moving-sound experiments to the triggered rack panners.
 class ThePacerProcessor : public juce::AudioProcessor
@@ -33,6 +34,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    umberfield::Bookends bookends { *this, apvts };   // the pedal's booster and Fetzer Valve, around the whole plugin
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     int getNumPresets() const;

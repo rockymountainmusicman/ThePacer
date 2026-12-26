@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 namespace
 {
@@ -61,7 +62,7 @@ ThePacerProcessor::ThePacerProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", createLayout())
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
 {
 }
 
@@ -100,6 +101,7 @@ pacer::Settings ThePacerProcessor::readSettings() const
 
 void ThePacerProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    bookends.prepare (sampleRate);
     pacerDsp.prepare (sampleRate);
     pacerDsp.setSettings (readSettings());
     dryL.assign ((size_t) juce::jmax (64, samplesPerBlock), 0.0f);
@@ -110,6 +112,7 @@ void ThePacerProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
 void ThePacerProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     if (buffer.getNumChannels() < 2 || n == 0) return;
@@ -176,14 +179,14 @@ juce::String ThePacerProcessor::getPresetName (int i) const { return juce::isPos
 void ThePacerProcessor::applyPreset (int index)
 {
     if (! juce::isPositiveAndBelow (index, getNumPresets())) return;
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (prm))
             if (p->paramID != "bypass") p->setValueNotifyingHost (p->getDefaultValue());
     for (auto& [id, v] : presets()[(size_t) index].v)
         if (auto* p = apvts.getParameter (id)) p->setValueNotifyingHost (p->convertTo0to1 (v));
 }
 
-juce::AudioProcessorEditor* ThePacerProcessor::createEditor() { return new ThePacerEditor (*this); }
+juce::AudioProcessorEditor* ThePacerProcessor::createEditor() { return umberfield::withBookends (new ThePacerEditor (*this), apvts); }
 
 void ThePacerProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -192,6 +195,7 @@ void ThePacerProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void ThePacerProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml));
 }
